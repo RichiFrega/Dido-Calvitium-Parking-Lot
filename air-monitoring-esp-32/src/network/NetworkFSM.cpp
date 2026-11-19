@@ -4,7 +4,7 @@
 #include "devices/Led.h"
 #include "config.h"
 
-NetworkFSM::NetworkFSM(WifiManager& wifi, MQTTManager& mqtt, Light& greenled, Light& redLed)
+NetworkFSM::NetworkFSM(WifiManager& wifi, MQTTManager& mqtt, Light& greenLed, Light& redLed)
     : wifi(wifi), mqtt(mqtt), greenLed(greenLed), redLed(redLed) {}
 
 void NetworkFSM::setup() {
