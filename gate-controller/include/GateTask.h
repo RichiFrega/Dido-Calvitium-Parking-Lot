@@ -1,5 +1,5 @@
-#ifndef __GaTE_TASK__
-#define __GaTE_TASK__
+#ifndef __GATE_TASK__
+#define __GATE_TASK__
 
 #include "ParkingContext.h"
 #include "Task.h"
@@ -39,6 +39,7 @@ private:
 
     bool passed;              // il veicolo ha raggiunto il sensore opposto
     unsigned long stateStart; // tempo di inizio dello stato corrente
+    bool sampleA;
 
     void setState(State s);
     unsigned long elapsedInState();
