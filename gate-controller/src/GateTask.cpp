@@ -28,14 +28,17 @@ void GateTask::setState(State s)
         if (direction == ENTERING)
             Serial.println(F("# Gate -> OPENING (entering)"));
         else if (direction == EXITING)
-            Serial.println(F("# Gate -> OPENING (exinting)"));
+            Serial.println(F("# Gate -> OPENING (exiting)"));
         else
             Serial.println(F("# Gate -> OPENING (manual)"));
         break;
     case OPEN:
-        Serial.println(direction == ENTERING
-                           ? F("# Gate -> OPEN (entering)")
-                           : F("# Gate -> OPEN (exiting)"));
+        if (direction == ENTERING)
+            Serial.println(F("# Gate -> OPENING (entering)"));
+        else if (direction == EXITING)
+            Serial.println(F("# Gate -> OPENING (exiting)"));
+        else
+            Serial.println(F("# Gate -> OPENING (manual)"));
         break;
     case WAIT_CLEAR:
         Serial.println(F("# Gate -> WAIT_CLEAR"));
@@ -59,13 +62,17 @@ void GateTask::init(int period)
     Task::init(period);
     barrier->on();
     barrier->setPosition(BARRIER_ANGLE_CLOSED);
+    delay(BARRIER_TRAVEL_MS); // only at startup: the scheduler is not running yet
+    barrier->off();
     passed = false;
     direction = ENTERING;
     setState(CLOSED);
+    sampleA = true;
 }
 
 void GateTask::openFor(Direction d)
 {
+    barrier->on();
     barrier->setPosition(BARRIER_ANGLE_OPEN);
     direction = d;
     passed = false;
@@ -89,15 +96,21 @@ void GateTask::sleepNow()
     } while (digitalRead(PIN_PIR) == LOW && digitalRead(PIN_BUTTON) == LOW); // spurious wake-up: sleep again
 
     detachInterrupt(digitalPinToInterrupt(PIN_PIR));
-    barrier->on();
-    barrier->setPosition(BARRIER_ANGLE_CLOSED);
     Serial.println(F("# woke up"));
 }
 
 void GateTask::tick()
 {
-    sensorA->sample();
-    sensorB->sample();
+    if (sampleA)
+    {
+        sensorA->sample();
+    }
+    else
+    {
+        sensorB->sample();
+    }
+    sampleA = !sampleA;
+
     bool a = sensorA->isDetected();
     bool b = sensorB->isDetected();
 
@@ -132,6 +145,7 @@ void GateTask::tick()
     {
         if (elapsedInState() >= BARRIER_TRAVEL_MS)
         {
+            barrier->off();
             context->registerGateOpen();
             setState(OPEN);
         }
@@ -147,6 +161,7 @@ void GateTask::tick()
             {
                 setState(WAIT_CLEAR); // transito non contato
             }
+            break;
         }
 
         bool opposite = (direction == ENTERING) ? b : a;
@@ -180,6 +195,7 @@ void GateTask::tick()
     {
         if (!a && !b) // entrambi i sensori liberi
         {
+            barrier->on();
             barrier->setPosition(BARRIER_ANGLE_CLOSED);
             setState(CLOSING);
         }
@@ -191,6 +207,7 @@ void GateTask::tick()
     {
         if (elapsedInState() >= BARRIER_TRAVEL_MS) // attesa per la chiusura
         {
+            barrier->off();
             context->registerGateClosed();
             setState(CLOSED);
         }
