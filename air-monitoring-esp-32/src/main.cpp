@@ -10,7 +10,7 @@
 #include "devices/Led.h"
 #include "devices/GasSensor.h"
 #include "devices/TempSensor.h"
-#include "devices/GasSensorMQ2_Wokwi.h"
+#include "devices/GasSensorMQ7.h"
 #include "devices/TempSensorTMP36.h"
 
 TaskHandle_t Task1;
@@ -37,7 +37,7 @@ void setup() {
   delay(1000);
   Logger.log("ESP32 Air Monitoring System started.");
 
-  gasSensor = new GasSensorMQ2_Wokwi(GAS_PIN);
+  gasSensor = new GasSensorMQ7(GAS_PIN);
   tempSensor = new TempSensorTMP36(TEMP_PIN);
   greenLed = new Led(GREEN_LED);
   redLed = new Led(RED_LED);
