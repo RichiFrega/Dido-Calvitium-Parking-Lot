@@ -37,7 +37,7 @@ void setup() {
   delay(1000);
   Logger.log("ESP32 Air Monitoring System started.");
 
-  gasSensor = new GasSensorMQ7(GAS_PIN);
+  gasSensor = new GasSensorMQ7(GAS_PIN, MQ7_R0);
   tempSensor = new TempSensorTMP36(TEMP_PIN);
   greenLed = new Led(GREEN_LED);
   redLed = new Led(RED_LED);
@@ -46,8 +46,8 @@ void setup() {
   networkFSM = new NetworkFSM(wifiManager, mqttManager, *greenLed, *redLed);
 
   samplingQueue = xQueueCreate(10, sizeof(Sample));
-  xTaskCreatePinnedToCore(Task1comm, "Task1", 8192, NULL, 1, &Task1, 0);
-  xTaskCreatePinnedToCore(Task2sampling, "Task2", 4096, NULL, 2, &Task2, 1);
+  xTaskCreatePinnedToCore(Task1comm, "Task1", 8192, NULL, 1, &Task1, 1);
+  xTaskCreatePinnedToCore(Task2sampling, "Task2", 4096, NULL, 2, &Task2, 0);
 
   mqttManager.onMessage([](const String& topic, const String& payload) {
     if (topic.endsWith("/config")) {

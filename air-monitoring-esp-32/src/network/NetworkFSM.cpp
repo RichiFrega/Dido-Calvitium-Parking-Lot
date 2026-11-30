@@ -16,7 +16,7 @@ void NetworkFSM::setup() {
 void NetworkFSM::enter(State s) {
     state = s;
     stateSince = millis();
-    if (s == CONNECTED) {
+    if (state == CONNECTED) {
         greenLed.switchOn();
         redLed.switchOff();
     }
@@ -57,9 +57,6 @@ void NetworkFSM::step() {
             if (millis() - stateSince > RETRY_RECONNECTION_DELAY_MS) {
                 if (!wifi.isConnected()) {
                     wifi.begin();
-                }
-                if (!mqtt.isConnected()) {
-                    mqtt.tryConnect();
                 }
                 enter(CONNECTING);
             }

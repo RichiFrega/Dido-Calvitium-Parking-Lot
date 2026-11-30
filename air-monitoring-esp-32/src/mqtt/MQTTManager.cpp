@@ -7,7 +7,6 @@ MQTTManager::MQTTManager(const char* broker, int port, const char* defaultTopic)
 
 void MQTTManager::setup() {
     client.setServer(this->broker, this->port);
-    client.setSocketTimeout(2);
     client.setCallback([this](char* topic, byte* payload, unsigned int len) {
         if (!handler) return;
         String msg;
