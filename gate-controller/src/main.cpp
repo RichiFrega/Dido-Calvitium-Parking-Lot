@@ -11,6 +11,7 @@
 #include "ParkingTask.h"
 #include "AlarmTask.h"
 #include "LcdDisplay.h"
+#include "CommTask.h"
 
 // SOLO PER TEST!!!
 
@@ -27,6 +28,9 @@ private:
 /* true = sensor driven by the keyboard, false = real sonar */
 constexpr bool FAKE_A = false;
 constexpr bool FAKE_B = false;
+
+/* true = test with keyboard commands (no CU), false = the CommTask talks to the CU */
+constexpr bool KEYBOARD_TEST = false;
 
 Scheduler sched;
 ParkingContext* context;
@@ -124,9 +128,18 @@ void setup() {
   alarmTask->init(ALARM_TASK_MS);
   sched.addTask(alarmTask);
 
-  Serial.println(F("# Gate Controller test started"));
-  printHelp();
-  printStatus();
+  /* serial protocol with the Control Unit: only when the keyboard is not used */
+  if (!KEYBOARD_TEST) {
+    Task* commTask = new CommTask(context);
+    commTask->init(COMM_TASK_MS);
+    sched.addTask(commTask);
+  }
+
+  Serial.println(F("# Gate Controller started"));
+  if (KEYBOARD_TEST) {
+    printHelp();
+    printStatus();
+  }
 }
 
 void loop() {
@@ -139,17 +152,17 @@ void loop() {
     context->requestOpen();
   }
 
-  /* keyboard commands */
-  while (Serial.available()) {
-    handleCommand(Serial.read());
-  }
-
-  /* temporary: the CommTask will send these events to the CU */
-  while (context->hasEvent()) {
-    GateEvent e = context->takeEvent();
-    Serial.print(F("# EVENT "));
-    Serial.print(eventName(e));
-    Serial.print(F("  free: "));
-    Serial.println(context->getFreeSpots());
+  /* test without the CU: keyboard commands, and the events printed as debug lines */
+  if (KEYBOARD_TEST) {
+    while (Serial.available()) {
+      handleCommand(Serial.read());
+    }
+    while (context->hasEvent()) {
+      GateEvent e = context->takeEvent();
+      Serial.print(F("# EVENT "));
+      Serial.print(eventName(e));
+      Serial.print(F("  free: "));
+      Serial.println(context->getFreeSpots());
+    }
   }
 }
