@@ -21,7 +21,7 @@ constexpr uint8_t PIN_LED_RED      = 12;
 constexpr unsigned long SERIAL_BAUD = 115200UL;
 
 /* SONAR */
-constexpr unsigned long SONAR_TIMEOUT_US    = 1500UL;   // da verificare con le misure a 3-4 cm
+constexpr unsigned long SONAR_TIMEOUT_US    = 5000UL;   // measured: 3000 fails, 4000 works; 5000 for margin
 constexpr unsigned long SONAR_US_PER_CM     = 58UL;     // andata e ritorno
 constexpr unsigned long SONAR_DETECT_CM     = 8UL;      // veicolo a 3-4 cm, margine ~2x
 constexpr unsigned long SONAR_DETECT_US     = SONAR_DETECT_CM * SONAR_US_PER_CM;
@@ -37,16 +37,21 @@ constexpr unsigned long BARRIER_TRAVEL_MS    = 650UL;  // ms misurato + margine
 constexpr unsigned long BUTTON_DEBOUNCE_MS = 50UL;
 
 /* TEMPI */
-constexpr unsigned long T1_MS        = 10000UL;  // timeout del transito
-constexpr unsigned long GATE_TASK_MS = 50UL;     // periodo del gatetask
+constexpr unsigned long T1_MS        = 10000UL;     // timeout del transito
+constexpr unsigned long GATE_TASK_MS = 50UL;        // periodo del gatetask
+constexpr unsigned long PARKING_TASK_MS = 200UL;    // display/LED: human perception
+constexpr unsigned long ALARM_TASK_MS   = 500UL;    // buzzer on/off rhythm
 
 /* DISPLAY */
 constexpr uint8_t LCD_I2C_ADDRESS = 0x27;        // da verificare una volta comprato l'I2C
 constexpr uint8_t LCD_COLUMNS     = 16;
 constexpr uint8_t LCD_ROWS        = 2;
 
-/* eventi */
+/* EVENTI */
 constexpr uint8_t EVENT_QUEUE_SIZE = 8;         // events waiting for the CommTaks
+
+/* SLEEP MODE */
+constexpr unsigned long T_SLEEP_MS = 60000UL;
 
 /* TEST (senza cu) */
 constexpr uint8_t TEST_INITIAL_FREE_SPOTS = 5;   // solo finché la cu non gestisce i posti

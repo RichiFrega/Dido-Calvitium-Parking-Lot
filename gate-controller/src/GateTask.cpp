@@ -1,6 +1,7 @@
 #include "GateTask.h"
 #include <Arduino.h>
 #include "config.h"
+#include <avr/sleep.h>
 
 GateTask::GateTask(ProximitySensor *sensorA, ProximitySensor *sensorB,
                    ServoMotor *barrier, ParkingContext *context)
@@ -10,6 +11,8 @@ GateTask::GateTask(ProximitySensor *sensorA, ProximitySensor *sensorB,
     this->barrier = barrier;
     this->context = context;
 }
+
+static void wakeUp() {}
 
 void GateTask::setState(State s)
 {
@@ -25,20 +28,26 @@ void GateTask::setState(State s)
         if (direction == ENTERING)
             Serial.println(F("# Gate -> OPENING (entering)"));
         else if (direction == EXITING)
-            Serial.println(F("# Gate -> OPENING (exinting)"));
+            Serial.println(F("# Gate -> OPENING (exiting)"));
         else
             Serial.println(F("# Gate -> OPENING (manual)"));
         break;
     case OPEN:
-        Serial.println(direction == ENTERING
-                           ? F("# Gate -> OPEN (entering)")
-                           : F("# Gate -> OPEN (exiting)"));
+        if (direction == ENTERING)
+            Serial.println(F("# Gate -> OPENING (entering)"));
+        else if (direction == EXITING)
+            Serial.println(F("# Gate -> OPENING (exiting)"));
+        else
+            Serial.println(F("# Gate -> OPENING (manual)"));
         break;
     case WAIT_CLEAR:
         Serial.println(F("# Gate -> WAIT_CLEAR"));
         break;
     case CLOSING:
         Serial.println(F("# Gate -> CLOSING"));
+        break;
+    case GOING_TO_SLEEP:
+        Serial.println(F("# Gate -> GOING_TO_SLEEP"));
         break;
     }
 }
@@ -53,23 +62,55 @@ void GateTask::init(int period)
     Task::init(period);
     barrier->on();
     barrier->setPosition(BARRIER_ANGLE_CLOSED);
+    delay(BARRIER_TRAVEL_MS); // only at startup: the scheduler is not running yet
+    barrier->off();
     passed = false;
     direction = ENTERING;
     setState(CLOSED);
+    sampleA = true;
 }
 
 void GateTask::openFor(Direction d)
 {
+    barrier->on();
     barrier->setPosition(BARRIER_ANGLE_OPEN);
     direction = d;
     passed = false;
     setState(OPENING);
 }
 
+void GateTask::sleepNow()
+{
+    Serial.println(F("# going to sleep"));
+    Serial.flush();
+    barrier->off();
+    EIFR = bit(INTF1); // clear any old INT1 edge, or we wake up immediately
+    attachInterrupt(digitalPinToInterrupt(PIN_PIR), wakeUp, RISING);
+
+    set_sleep_mode(SLEEP_MODE_PWR_DOWN);
+    do
+    {
+        sleep_enable();
+        sleep_mode();    // the CPU stops here
+        sleep_disable(); // ...and continues here
+    } while (digitalRead(PIN_PIR) == LOW && digitalRead(PIN_BUTTON) == LOW); // spurious wake-up: sleep again
+
+    detachInterrupt(digitalPinToInterrupt(PIN_PIR));
+    Serial.println(F("# woke up"));
+}
+
 void GateTask::tick()
 {
-    sensorA->sample();
-    sensorB->sample();
+    if (sampleA)
+    {
+        sensorA->sample();
+    }
+    else
+    {
+        sensorB->sample();
+    }
+    sampleA = !sampleA;
+
     bool a = sensorA->isDetected();
     bool b = sensorB->isDetected();
 
@@ -91,6 +132,11 @@ void GateTask::tick()
         {
             openFor(MANUAL); // non controllo canEnter()
         }
+        else if (elapsedInState() >= T_SLEEP_MS && !context->isAlarmOn() && !context->isOffline())
+        {
+            context->registerSleep();
+            setState(GOING_TO_SLEEP);
+        }
 
         break;
     }
@@ -99,6 +145,7 @@ void GateTask::tick()
     {
         if (elapsedInState() >= BARRIER_TRAVEL_MS)
         {
+            barrier->off();
             context->registerGateOpen();
             setState(OPEN);
         }
@@ -114,6 +161,7 @@ void GateTask::tick()
             {
                 setState(WAIT_CLEAR); // transito non contato
             }
+            break;
         }
 
         bool opposite = (direction == ENTERING) ? b : a;
@@ -147,6 +195,7 @@ void GateTask::tick()
     {
         if (!a && !b) // entrambi i sensori liberi
         {
+            barrier->on();
             barrier->setPosition(BARRIER_ANGLE_CLOSED);
             setState(CLOSING);
         }
@@ -158,6 +207,7 @@ void GateTask::tick()
     {
         if (elapsedInState() >= BARRIER_TRAVEL_MS) // attesa per la chiusura
         {
+            barrier->off();
             context->registerGateClosed();
             setState(CLOSED);
         }
@@ -167,6 +217,21 @@ void GateTask::tick()
             setState(WAIT_CLEAR);
         }
 
+        break;
+    }
+
+    case GOING_TO_SLEEP:
+    {
+        if (a || b || openRequest || context->isAlarmOn())
+        {
+            setState(CLOSED); // something happened: do not sleep
+        }
+        else if (!context->hasEvent())
+        { // SLEEP has been sent by the CommTask
+            sleepNow();
+            context->registerWake();
+            setState(CLOSED);
+        }
         break;
     }
     }
