@@ -2,6 +2,7 @@ package it.unibo.esiot.parking.gate;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
@@ -10,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import jssc.SerialPort;
 import jssc.SerialPortEvent;
 import jssc.SerialPortException;
+import jssc.SerialPortList;
 
 /**
  * Line-based serial channel towards the Arduino, built on JSSC
@@ -62,8 +64,8 @@ public class SerialChannel implements CommChannel {
 
     @Override
     public synchronized void open(final Consumer<String> lineHandler) throws IOException {
-        if (isOpen()) {
-            throw new IOException("Serial port " + this.portName + " is already open");
+        if (this.serialPort != null) {
+            throw new IOException("Serial port " + this.portName + " is already open: close it first");
         }
         this.lineHandler = lineHandler;
         this.buffer.setLength(0);
@@ -106,10 +108,15 @@ public class SerialChannel implements CommChannel {
         }
     }
 
+    /**
+     * True if the port is open and still present: when the USB cable is
+     * unplugged, the operating system removes the port from its list.
+     */
     @Override
     public boolean isOpen() {
         final SerialPort port = this.serialPort;
-        return port != null && port.isOpened();
+        return port != null && port.isOpened()
+                && Arrays.asList(SerialPortList.getPortNames()).contains(this.portName);
     }
 
     @Override

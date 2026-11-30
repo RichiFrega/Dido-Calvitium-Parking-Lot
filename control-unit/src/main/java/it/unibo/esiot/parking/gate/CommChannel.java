@@ -31,7 +31,7 @@ public interface CommChannel {
      */
     void sendLine(String line) throws IOException;
 
-    /** True if the channel is open. */
+    /** True if the channel is open and the device behind it is still connected. */
     boolean isOpen();
 
     /** Closes the channel. Calling it when the channel is already closed does nothing. */

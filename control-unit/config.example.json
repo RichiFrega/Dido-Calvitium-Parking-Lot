@@ -2,7 +2,7 @@
   "http":    { "port": 8080, "dashboardDir": "../dashboard" },
   "serial":  { "port": "", "baudRate": 115200 },
   "gate":    { "pingPeriodMs": 2000, "linkTimeoutMs": 6000 },
-  "mqtt":    { "host": "localhost", "port": 1883, "clientId": "control-unit", "topicRoot": "parking" },
+  "mqtt":    { "host": "broker.mqtt-dashboard.com", "port": 1883, "clientId": "dido-calvitium-cu", "topicRoot": "Dido-Calvitium-Parking-Lot/parking" },
   "parking": { "capacity": 5 },
-  "air":     { "c1Ppm": 30, "c2Ppm": 100, "tMaxC": 40, "dtSeconds": 10, "f1PeriodMs": 5000, "f2PeriodMs": 1000 }
+  "air":     { "c1Ppm": 25, "c2Ppm": 100, "t1C": 35, "t2C": 50, "dtSeconds": 10, "f1PeriodMs": 5000, "f2PeriodMs": 1000 }
 }
