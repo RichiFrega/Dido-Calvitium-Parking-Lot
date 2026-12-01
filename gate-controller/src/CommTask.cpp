@@ -143,6 +143,10 @@ void CommTask::sendEvents()
         {
             Serial.println(message);
         }
+        if (e == EV_SLEEP || e == EV_WAKE)
+        {
+            lastContact = millis();   // the silence around sleep is expected
+        }
     }
 }
 

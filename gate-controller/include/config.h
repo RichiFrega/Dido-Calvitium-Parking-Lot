@@ -43,7 +43,7 @@ constexpr unsigned long PARKING_TASK_MS = 200UL;    // display/LED: human percep
 constexpr unsigned long ALARM_TASK_MS   = 500UL;    // buzzer on/off rhythm
 
 /* DISPLAY */
-constexpr uint8_t LCD_I2C_ADDRESS = 0x27;        // da verificare una volta comprato l'I2C
+constexpr uint8_t LCD_I2C_ADDRESS = 0x27;
 constexpr uint8_t LCD_COLUMNS     = 16;
 constexpr uint8_t LCD_ROWS        = 2;
 

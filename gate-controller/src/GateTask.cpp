@@ -34,11 +34,11 @@ void GateTask::setState(State s)
         break;
     case OPEN:
         if (direction == ENTERING)
-            Serial.println(F("# Gate -> OPENING (entering)"));
+            Serial.println(F("# Gate -> OPEN (entering)"));
         else if (direction == EXITING)
-            Serial.println(F("# Gate -> OPENING (exiting)"));
+            Serial.println(F("# Gate -> OPEN (exiting)"));
         else
-            Serial.println(F("# Gate -> OPENING (manual)"));
+            Serial.println(F("# Gate -> OPEN (manual)"));
         break;
     case WAIT_CLEAR:
         Serial.println(F("# Gate -> WAIT_CLEAR"));
