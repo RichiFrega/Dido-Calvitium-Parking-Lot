@@ -1,0 +1,36 @@
+body {
+    font-family:'Courier New', Courier, monospace;
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background-color: #1b252e;
+    color: #ffffff;
+    text-align: center;
+}
+
+.n {
+    font-size: 8rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+body.state-ok {
+    background-color: #1b252e;
+    color: #ffffff;
+}
+
+body.state-alarm {
+    background-color: #b23a2e;
+    color: #ffffff;
+}
+
+body.state-full, body.state-closed {
+    background-color: #c27803;
+    color: #ffffff;
+}
+
+body.state-offline {
+    background-color: #4a5568;
+    color: #e2e8f0;
+}
