@@ -12,6 +12,7 @@
 #include "devices/TempSensor.h"
 #include "devices/GasSensorMQ7.h"
 #include "devices/TempSensorTMP36.h"
+#include "devices/Fan.h"
 
 TaskHandle_t Task1;
 TaskHandle_t Task2;
@@ -25,8 +26,9 @@ TempSensor* tempSensor;
 Light* greenLed;
 Light* redLed;
 NetworkFSM* networkFSM;
+Fan* fan;
 
-struct Sample { float temp; float co; };
+struct Sample { float temp; float co; uint32_t seq; };
 QueueHandle_t samplingQueue;
 
 //Atomic, because the value is written by Task1 on CPU0 but is read by Task2 on CPU1.
@@ -41,6 +43,7 @@ void setup() {
   tempSensor = new TempSensorTMP36(TEMP_PIN);
   greenLed = new Led(GREEN_LED);
   redLed = new Led(RED_LED);
+  fan = new Fan(FAN_PIN);
 
   // Deferencig greenLed and redLed for passing Light&
   networkFSM = new NetworkFSM(wifiManager, mqttManager, *greenLed, *redLed);
@@ -50,14 +53,30 @@ void setup() {
   xTaskCreatePinnedToCore(Task2sampling, "Task2", 4096, NULL, 2, &Task2, 0);
 
   mqttManager.onMessage([](const String& topic, const String& payload) {
-    if (topic.endsWith("/config")) {
-      long ms = payload.toInt();
+    JsonDocument doc;
+    if (deserializeJson(doc, payload)) {
+      Logger.log("Malformed JSON ignored");
+      return;
+    }
+
+    if (topic.endsWith("/config")){
+      long ms = doc["period_ms"] | 0;
       if (ms >= 500 && ms <= 60000) {
         samplingPeriodMs = (uint32_t)ms;
-        Logger.log(String("Sampling period set to:") + ms + "ms, running on core " + xPortGetCoreID());
+        Logger.log(String("Sampling period set to: ") + ms + " ms");
       }
       else {
-        Logger.log("Configuration ignored: invalid value.");
+        Logger.log("Configuration ignored: invalid value");
+      }
+    }
+    else if (topic.endsWith("/ventilation")) {
+      int level = doc["level"] | -1;
+      if (level >= 0 && level <= 100){
+        fan->setLevel(level);
+        Logger.log(String("Ventilation: ") + level + "%");
+      }
+      else {
+        Logger.log("Ventilation ignored: invalid value");
       }
     }
   });
@@ -77,9 +96,11 @@ void Task1comm(void*) {
     // Check "samplingQueue", take the data and put in "&s", "100" time to wait to se if something is coming.
     if (xQueueReceive(samplingQueue, &s, pdMS_TO_TICKS(100)) && networkFSM->isConnected()) {
       JsonDocument doc;
-      doc["temp"] = s.temp;
-      doc["co"] = s.co;
-      char buf[64];
+      // round(... * 10) / 10.0 -> so we have only one decimal
+      doc["temp"] = round(s.temp * 10) / 10.0;
+      doc["co"] = round(s.co * 10) / 10.0;
+      doc["seq"] = s.seq;
+      char buf[96];
       serializeJson(doc, buf);
       mqttManager.publish(MQTT_TOPIC_DATA, buf);
     }
@@ -91,8 +112,9 @@ void Task1comm(void*) {
 void Task2sampling(void*) {
   TickType_t last = xTaskGetTickCount();
   Logger.log(String("Task2 is running on core: ") + xPortGetCoreID());
+  uint32_t seq = 0;
   for (;;) {
-    Sample s = { tempSensor->getTemperature(), gasSensor->getPPM() };
+    Sample s = { tempSensor->getTemperature(), gasSensor->getPPM(), seq++ };
 
     // Put "&s" in the queue "samplingQueue", which as 10 slot, "0" indicate that if the queue is full discard the data and move on.
     xQueueSend(samplingQueue, &s, 0);

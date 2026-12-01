@@ -19,9 +19,14 @@ void MQTTManager::setup() {
 
 bool MQTTManager::tryConnect() {
     String clientId = "ESP32-Dido-Calvitium-Parking-Lot-" + String(random(0xffff), HEX);
-    if (!client.connect(clientId.c_str())) return false;
-    String fullTopic = String(this->defaultTopic) + "/" + String(MQTT_TOPIC_CONFIGURATION);
-    return client.subscribe(fullTopic.c_str());
+    String base = String(this->defaultTopic) + "/";
+    String statusTopic = base + MQTT_TOPIC_STATUS;
+
+    if (!client.connect(clientId.c_str(), statusTopic.c_str(), 1, true, "offline")) return false;
+    client.publish(statusTopic.c_str(), "online", true);
+
+    return client.subscribe((base + MQTT_TOPIC_CONFIGURATION).c_str())
+        && client.subscribe((base + MQTT_TOPIC_VENTILATION).c_str());
 }
 
 bool MQTTManager::isConnected() {
