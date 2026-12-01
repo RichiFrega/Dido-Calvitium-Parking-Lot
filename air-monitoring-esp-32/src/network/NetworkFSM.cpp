@@ -1,14 +1,13 @@
 #include <Arduino.h>
 #include "network/NetworkFSM.h"
 #include "kernel/Logger.h"
+#include "devices/Led.h"
 #include "config.h"
 
-NetworkFSM::NetworkFSM(WifiManager& wifi, MQTTManager& mqtt, int greenLed, int redLed)
+NetworkFSM::NetworkFSM(WifiManager& wifi, MQTTManager& mqtt, Light& greenLed, Light& redLed)
     : wifi(wifi), mqtt(mqtt), greenLed(greenLed), redLed(redLed) {}
 
 void NetworkFSM::setup() {
-    pinMode(this->greenLed, OUTPUT);
-    pinMode(this->redLed, OUTPUT);
     this->wifi.begin();
     this->mqtt.setup();
     enter(CONNECTING);
@@ -17,8 +16,14 @@ void NetworkFSM::setup() {
 void NetworkFSM::enter(State s) {
     state = s;
     stateSince = millis();
-    digitalWrite(greenLed, s == CONNECTED ? HIGH : LOW);
-    digitalWrite(redLed, s == CONNECTED ? LOW : HIGH);
+    if (state == CONNECTED) {
+        greenLed.switchOn();
+        redLed.switchOff();
+    }
+    else {
+        greenLed.switchOff();
+        redLed.switchOn();
+    }
 }
 
 void NetworkFSM::step() {
@@ -52,9 +57,6 @@ void NetworkFSM::step() {
             if (millis() - stateSince > RETRY_RECONNECTION_DELAY_MS) {
                 if (!wifi.isConnected()) {
                     wifi.begin();
-                }
-                if (!mqtt.isConnected()) {
-                    mqtt.tryConnect();
                 }
                 enter(CONNECTING);
             }

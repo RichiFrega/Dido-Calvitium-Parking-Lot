@@ -1,15 +1,16 @@
 #ifndef __CONFIG__
 #define __CONFIG__
 
+#include "secrets.h"
+
 #define GAS_PIN 34
 #define TEMP_PIN 35
+#define FAN_PIN 25
 #define RED_LED 26
 #define GREEN_LED 27
 
 #define RETRY_RECONNECTION_DELAY_MS 5000
-//Password da spostare in un file escluso tramite .gitignore
-#define WIFI_SSID "Wokwi-GUEST"
-#define WIFI_PASSWORD ""
+constexpr float MQ7_R0 = 1.60;
 
 #define MQTT_BROKER "broker.mqtt-dashboard.com"
 #define MQTT_PORT 1883
