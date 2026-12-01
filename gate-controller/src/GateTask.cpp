@@ -224,6 +224,7 @@ void GateTask::tick()
     {
         if (a || b || openRequest || context->isAlarmOn())
         {
+            context->registerWake();
             setState(CLOSED); // something happened: do not sleep
         }
         else if (!context->hasEvent())

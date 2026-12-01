@@ -19,10 +19,10 @@ void ParkingTask::init(int period)
     setState(computeState());
 }
 
-// CLOSED has priority over FULL and AVAILABLE
+// CLOSED (closed or alarm) has priority over FULL and AVAILABLE
 ParkingTask::State ParkingTask::computeState()
 {
-    if (context->isParkingClosed())
+    if (context->isParkingClosed() || context->isAlarmOn())
     {
         return CLOSED;
     }
