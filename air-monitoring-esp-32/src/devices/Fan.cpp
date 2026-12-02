@@ -2,7 +2,7 @@
 #include "devices/Fan.h"
 
 Fan::Fan(int pin) : pin(pin) {
-    ledcAttach(pin, 25000, 8);
+    ledcAttach(pin, 1000, 8);
     setLevel(0);
 }
 
