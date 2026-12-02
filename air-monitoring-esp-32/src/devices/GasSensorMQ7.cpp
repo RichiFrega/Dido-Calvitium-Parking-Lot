@@ -120,8 +120,7 @@ float GasSensorMQ7::getPPM() {
 
     float ppm = pow(10.0f, (log10(ratio) - c) / m);
 
-    // Range declared in the datasheet
-    if (ppm < 20.0) ppm = 20.0;
+    if (ppm < 0.0) ppm = 0.0;
     if (ppm > 2000.0) ppm = 2000.0;
 
     Logger.log(String("Measured CO ppm: ") + ppm);
