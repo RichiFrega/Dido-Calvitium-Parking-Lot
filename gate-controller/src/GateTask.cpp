@@ -182,7 +182,7 @@ void GateTask::tick()
             }
             setState(WAIT_CLEAR);
         }
-        else if (elapsedInState() > T1_MS) // mai arrivato entro T1
+        else if (elapsedInState() >= T1_MS) // mai arrivato entro T1
         {
             context->registerAbort();
             setState(WAIT_CLEAR);

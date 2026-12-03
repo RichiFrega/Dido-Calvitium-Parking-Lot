@@ -7,7 +7,7 @@
 class LcdDisplay : public Display
 {
 public:
-    LcdDisplay(uint8_t adress, uint8_t colums, uint8_t rows);
+    LcdDisplay(uint8_t address, uint8_t colums, uint8_t rows);
     void init();
     void showText(const __FlashStringHelper *text);
     void showFreeSpots(int freeSpots);

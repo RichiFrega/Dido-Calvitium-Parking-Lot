@@ -48,12 +48,12 @@ constexpr uint8_t LCD_COLUMNS     = 16;
 constexpr uint8_t LCD_ROWS        = 2;
 
 /* EVENTI */
-constexpr uint8_t EVENT_QUEUE_SIZE = 8;         // events waiting for the CommTaks
+constexpr uint8_t EVENT_QUEUE_SIZE = 8;         // events waiting for the CommTask
 
 /* SLEEP MODE */
 constexpr unsigned long T_SLEEP_MS = 60000UL;
 
-/* TEST (senza cu) */
-constexpr uint8_t TEST_INITIAL_FREE_SPOTS = 5;   // solo finché la cu non gestisce i posti
+/* POSTI INIZIALI */
+constexpr uint8_t TEST_INITIAL_FREE_SPOTS = 5;   // usati finché non arriva il primo FREE dalla CU
 
 #endif
