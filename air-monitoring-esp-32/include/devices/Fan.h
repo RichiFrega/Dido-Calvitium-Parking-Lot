@@ -2,13 +2,8 @@
 #define __FAN__
 
 class Fan {
-    private:
-        int pin;
-
     public:
-        Fan(int pin);
-        void setLevel(int percent);
-
+        virtual void setLevel(int percent) = 0;
 };
 
 #endif

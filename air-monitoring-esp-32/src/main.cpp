@@ -12,6 +12,7 @@
 #include "devices/TempSensor.h"
 #include "devices/GasSensorMQ7.h"
 #include "devices/TempSensorTMP36.h"
+#include "devices/FanPWM.h"
 #include "devices/Fan.h"
 
 TaskHandle_t Task1;
@@ -43,7 +44,7 @@ void setup() {
   tempSensor = new TempSensorTMP36(TEMP_PIN);
   greenLed = new Led(GREEN_LED);
   redLed = new Led(RED_LED);
-  fan = new Fan(FAN_PIN);
+  fan = new FanPWM(FAN_PIN);
 
   // Deferencig greenLed and redLed for passing Light&
   networkFSM = new NetworkFSM(wifiManager, mqttManager, *greenLed, *redLed);
