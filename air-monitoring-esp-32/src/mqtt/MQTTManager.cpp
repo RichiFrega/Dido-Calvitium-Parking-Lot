@@ -25,8 +25,11 @@ bool MQTTManager::tryConnect() {
     if (!client.connect(clientId.c_str(), statusTopic.c_str(), 1, true, "offline")) return false;
     client.publish(statusTopic.c_str(), "online", true);
 
-    return client.subscribe((base + MQTT_TOPIC_CONFIGURATION).c_str())
-        && client.subscribe((base + MQTT_TOPIC_VENTILATION).c_str());
+    bool ok = client.subscribe((base + MQTT_TOPIC_CONFIGURATION).c_str(), 1)
+        && client.subscribe((base + MQTT_TOPIC_VENTILATION).c_str(), 1);
+
+    if (!ok) client.disconnect();
+    return ok;
 }
 
 bool MQTTManager::isConnected() {
