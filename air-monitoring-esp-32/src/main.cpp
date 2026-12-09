@@ -32,7 +32,7 @@ Fan* fan;
 struct Sample { float temp; float co; uint32_t seq; };
 QueueHandle_t samplingQueue;
 
-//Atomic, because the value is written by Task1 on CPU0 but is read by Task2 on CPU1.
+//Atomic, because the value is written by Task1 on CPU1 but is read by Task2 on CPU0.
 std::atomic<uint32_t> samplingPeriodMs{5000};
 
 void setup() {
