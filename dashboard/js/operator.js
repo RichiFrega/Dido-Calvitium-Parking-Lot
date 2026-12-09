@@ -4,6 +4,7 @@ const LABELS = {
   CLOSED: ["Chiuso", "off"],
   NORMAL: ["Normale", "ok"],
   WARNING: ["Attenzione", "warn"],
+  CRITICAL: ["Critico", "bad"],
   ALARM: ["ALLARME", "bad"],
   CONNECTED: ["Collegato", "ok"],
   SLEEPING: ["In sleep", "warn"],
