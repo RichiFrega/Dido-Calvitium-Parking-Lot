@@ -1,12 +1,12 @@
 #include <Arduino.h>
-#include "devices/Fan.h"
+#include "devices/FanPWM.h"
 
-Fan::Fan(int pin) : pin(pin) {
+FanPWM::FanPWM(int pin) : pin(pin) {
     ledcAttach(pin, 1000, 8);
     setLevel(0);
 }
 
-void Fan::setLevel(int percent) {
+void FanPWM::setLevel(int percent) {
     percent = constrain(percent, 0, 100);
     ledcWrite(pin, map(percent, 0, 100, 0, 255));
 }

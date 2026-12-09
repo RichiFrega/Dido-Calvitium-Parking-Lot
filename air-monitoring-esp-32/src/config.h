@@ -11,6 +11,8 @@
 
 #define RETRY_RECONNECTION_DELAY_MS 5000
 constexpr float MQ7_R0 = 1.60;
+#define MQ7_NUMBER_OF_SAMPLES 10
+#define TMP36_NUMBER_OF_SAMPLES 5
 
 #define MQTT_BROKER "broker.mqtt-dashboard.com"
 #define MQTT_PORT 1883
