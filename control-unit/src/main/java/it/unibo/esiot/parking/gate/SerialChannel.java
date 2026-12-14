@@ -17,7 +17,7 @@ import jssc.SerialPortList;
  * Line-based serial channel towards the Arduino, built on JSSC
  * (like SerialCommChannel in module-lab-2.2).
  *
- * The port uses the parameters of doc/interfacce.md, §3.1: 8 data bits, no
+ * The port uses the parameter: 8 data bits, no
  * parity, 1 stop bit (8N1), no flow control. The received bytes are collected
  * in a buffer and split into lines terminated by '\n'; each complete line is
  * passed to the handler given to open().
@@ -28,7 +28,7 @@ import jssc.SerialPortList;
  *
  * Note: opening the port resets the Arduino UNO (DTR signal). For about a
  * second some garbage characters may arrive; the protocol handles them by
- * waiting for HELLO (doc/interfacce.md, §3.4).
+ * waiting for HELLO.
  */
 public class SerialChannel implements CommChannel {
 
@@ -36,7 +36,7 @@ public class SerialChannel implements CommChannel {
 
     /**
      * Longest text accepted without a '\n'. The protocol uses lines of at most
-     * 32 characters (§3.1); beyond this limit the buffer is discarded.
+     * 32 characters; beyond this limit the buffer is discarded.
      */
     private static final int MAX_LINE_LENGTH = 256;
 

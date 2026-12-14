@@ -6,7 +6,7 @@ import java.util.OptionalLong;
 import it.unibo.esiot.parking.model.api.AirMonitor;
 
 /**
- * Air quality state machine (doc/interfacce.md, §2 and §6.3).
+ * Air quality state machine.
  *
  * Transitions, evaluated every time a sample arrives:
  * - critical sample (CO > C2 or T > T2): from NORMAL or WARNING go to CRITICAL

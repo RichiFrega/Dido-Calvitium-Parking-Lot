@@ -4,7 +4,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalLong;
 
 /**
- * Finite state machine of the air quality level (doc/interfacce.md, §2 and §6.3).
+ * Finite state machine of the air quality level.
  *
  * It is event-triggered: it reacts when a sample arrives and when the operator
  * resets an alarm. The thresholds (C1, C2, T1, T2, DT) and the sampling periods
@@ -37,7 +37,7 @@ public interface AirMonitor {
 
     /**
      * Switches the ventilation to manual mode with the given level. In ALARM the
-     * ventilation stays at 100% anyway (doc/interfacce.md, §5.3).
+     * ventilation stays at 100% anyway.
      *
      * @param level ventilation level, from 0 to 100 (%)
      * @return true if the operation succeeded and the setting changed; false if

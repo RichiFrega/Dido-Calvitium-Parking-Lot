@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * History kept by the Control Unit for the dashboard (GET /api/history,
- * doc/interfacce.md, §5.2): the last events, the last air samples and the
+ * the last events, the last air samples and the
  * statistics of temperature and CO since midnight.
  *
  * Times are in milliseconds since 1/1/1970. Lists are ordered from the oldest

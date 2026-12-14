@@ -23,7 +23,7 @@ import it.unibo.esiot.parking.model.api.History;
 import it.unibo.esiot.parking.model.api.ParkingState;
 
 /**
- * REST API and pages of the dashboard (doc/interfacce.md, §5), built on Vert.x Web.
+ * REST API and pages of the dashboard, built on Vert.x Web.
  *
  * Every endpoint is a method that reads the request, calls the
  * ControlUnitService and answers with JSON. The pages are files of the
@@ -151,7 +151,7 @@ public class HttpApi {
         ctx.json(new JsonObject().put("air", air).put("events", events).put("stats", stats));
     }
 
-    /** The public view: no data reserved to the operators (§5.3). */
+    /** The public view: no data reserved to the operators. */
     private void getPublic(final RoutingContext ctx) {
         final ParkingState parking = this.service.parking();
         ctx.json(new JsonObject()
@@ -252,7 +252,7 @@ public class HttpApi {
                 .put("avg", round1(stats.avg()));
     }
 
-    /** Answers with an error status and {"error": message} (§5.1). */
+    /** Answers with an error status and {"error": message}. */
     private static void error(final RoutingContext ctx, final int status, final String message) {
         ctx.response()
                 .setStatusCode(status)

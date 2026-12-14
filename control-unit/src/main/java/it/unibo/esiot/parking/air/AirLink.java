@@ -15,7 +15,7 @@ import io.vertx.mqtt.MqttClientOptions;
 import io.vertx.mqtt.messages.MqttPublishMessage;
 
 /**
- * MQTT client towards the ESP32 (doc/interfacce.md, §4), built on the Vert.x MQTT client.
+ * MQTT client towards the ESP32, built on the Vert.x MQTT client.
  *
  * Topics, all under topicRoot (for example "parking"):
  * - topicRoot/air/data: samples from the ESP32, QoS 0;
@@ -34,7 +34,7 @@ public class AirLink {
     /** Time between two attempts to connect to the broker, in milliseconds. */
     private static final long RETRY_MS = 5000;
 
-    /** Keep alive of the MQTT connection, in seconds (§4.1). */
+    /** Keep alive of the MQTT connection, in seconds. */
     private static final int KEEP_ALIVE_S = 15;
 
     private final Vertx vertx;
@@ -181,7 +181,7 @@ public class AirLink {
     /* ---------- sending ---------- */
 
     /**
-     * Commands are retained with QoS 1 (§4.2): an ESP32 that reconnects gets the
+     * Commands are retained with QoS 1: an ESP32 that reconnects gets the
      * last value at once. If the broker is not connected, nothing is sent: the
      * verticle publishes everything again in onBrokerConnected().
      */

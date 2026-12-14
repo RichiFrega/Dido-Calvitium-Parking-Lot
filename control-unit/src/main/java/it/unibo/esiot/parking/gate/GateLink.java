@@ -9,7 +9,7 @@ import io.vertx.core.Context;
 import io.vertx.core.Vertx;
 
 /**
- * Protocol with the Gate Controller (doc/interfacce.md, §3), on top of a CommChannel.
+ * Protocol with the Gate Controller, on top of a CommChannel.
  *
  * It translates lines into calls and calls into lines: what the Arduino says
  * becomes a call to the GateListener, and the send methods become lines for the
@@ -20,7 +20,7 @@ import io.vertx.core.Vertx;
  * - CONNECTED: HELLO has arrived, PING is sent every pingPeriodMs;
  * - SLEEPING: the Gate sent SLEEP, no PING until WAKE.
  * If no line arrives for linkTimeoutMs while CONNECTED, it goes back to WAITING_HELLO:
- * the Gate in degraded mode sends HELLO every second (§3.6).
+ * the Gate in degraded mode sends HELLO every second.
  *
  * If the port does not open, or disappears because the cable is unplugged, it
  * tries again every RETRY_MS.

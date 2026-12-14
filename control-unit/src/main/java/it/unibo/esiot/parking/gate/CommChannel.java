@@ -7,7 +7,7 @@ import java.util.function.Consumer;
  * Line-based communication channel (like CommChannel in module-lab-2.2).
  *
  * Messages are lines of text terminated by '\n'. The channel only splits and
- * joins lines: it knows nothing about the protocol (doc/interfacce.md, §3).
+ * joins lines: it knows nothing about the protocol.
  */
 public interface CommChannel {
 

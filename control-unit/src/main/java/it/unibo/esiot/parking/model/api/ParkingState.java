@@ -1,13 +1,13 @@
 package it.unibo.esiot.parking.model.api;
 
 /**
- * Parking spots and whether the parking lot is open (doc/interfacce.md, §1.1).
+ * Parking spots and whether the parking lot is open.
  *
  * Invariant that always holds: 0 <= taken spots <= capacity.
  */
 public interface ParkingState {
 
-    /** Overall state of the parking lot (doc/interfacce.md, §1.1). */
+    /** Overall state of the parking lot. */
     enum Status { AVAILABLE, FULL, CLOSED }
 
     /** Total capacity of the parking lot. */
@@ -23,7 +23,7 @@ public interface ParkingState {
     boolean isFull();
 
     /**
-     * Changes the capacity (PUT /api/config/capacity, doc/interfacce.md §5.2).
+     * Changes the capacity (PUT /api/config/capacity).
      *
      * @param newSpots the new capacity, between 1 and 99 and not lower than the taken spots
      * @throws IllegalArgumentException if the value is not valid

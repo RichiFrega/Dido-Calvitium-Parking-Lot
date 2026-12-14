@@ -46,7 +46,7 @@ public class ControlUnitVerticle extends AbstractVerticle implements GateListene
     /** Events and samples kept in memory: the most that GET /api/history can ask for. */
     private static final int HISTORY_SIZE = 1000;
 
-    /** A sample is "recent" if it arrived within this many sampling periods (§4.3). */
+    /** A sample is "recent" if it arrived within this many sampling periods. */
     private static final int RECENT_PERIODS = 3;
 
     private ParkingState parking;
@@ -100,7 +100,7 @@ public class ControlUnitVerticle extends AbstractVerticle implements GateListene
         return conf.getJsonObject(name, new JsonObject());
     }
 
-    /** Thresholds and periods of the air quality state machine (doc/interfacce.md, §2). */
+    /** Thresholds and periods of the air quality state machine */
     private static AirMonitor createAirMonitor(final JsonObject airConf) {
         return new AirMonitorImpl(
                 airConf.getDouble("c1Ppm", 25.0),
@@ -140,7 +140,7 @@ public class ControlUnitVerticle extends AbstractVerticle implements GateListene
     @Override
     public void onHello(final int entered, final int exited) {
         LOG.info("Gate connected ({} entries and {} exits counted while offline)", entered, exited);
-        // occupied += entered - exited, kept between 0 and the capacity by the guards of ParkingState (§3.2)
+        // occupied += entered - exited, kept between 0 and the capacity by the guards of ParkingState
         final int delta = entered - exited;
         for (int i = 0; i < delta; i++) {
             this.parking.newAccess();
@@ -207,7 +207,7 @@ public class ControlUnitVerticle extends AbstractVerticle implements GateListene
         this.barrier = "UNKNOWN";
     }
 
-    /** Full state for the Gate, sent after HELLO and WAKE (doc/interfacce.md, §3.4). */
+    /** Full state for the Gate, sent after HELLO and WAKE. */
     private void sendFullState() {
         this.gateLink.sendFree(this.parking.getFreeSpots());
         this.gateLink.sendAlarm(this.air.getLevel() == AirMonitor.Level.ALARM);

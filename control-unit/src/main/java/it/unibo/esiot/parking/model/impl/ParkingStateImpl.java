@@ -4,7 +4,7 @@ import it.unibo.esiot.parking.model.api.ParkingState;
 
 /**
  * Parking spots and whether the parking lot is open; the Control Unit is their
- * source of truth (doc/interfacce.md, §1 and §1.1).
+ * source of truth.
  *
  * The counting is the counter of module 2.2: entries and exits are
  * transitions with a guard, so the invariant
