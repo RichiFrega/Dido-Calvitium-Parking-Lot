@@ -5,11 +5,11 @@
 #include "Task.h"
 #include "ParkingContext.h"
 
-/* COMMUNICATION WITH THE CONTROL UNIT (doc/interfacce.md, §3) */
+/* COMMUNICATION WITH THE CONTROL UNIT */
 constexpr unsigned long COMM_TASK_MS    = 100UL;   // period of the CommTask
-constexpr unsigned long HELLO_PERIOD_MS = 1000UL;  // HELLO every second until the CU answers (§3.4, §3.6)
-constexpr unsigned long LINK_TIMEOUT_MS = 6000UL;  // no message from the CU for 6 s = degraded mode (§3.6)
-constexpr uint8_t       LINE_SIZE       = 32;      // longest line, terminator included (§3.1)
+constexpr unsigned long HELLO_PERIOD_MS = 1000UL;  // HELLO every second until the CU answers
+constexpr unsigned long LINK_TIMEOUT_MS = 6000UL;  // no message from the CU for 6 s = degraded mode
+constexpr uint8_t       LINE_SIZE       = 32;      // longest line, terminator included
 
 /*
  * Serial protocol with the Control Unit: the Arduino side of GateLink.

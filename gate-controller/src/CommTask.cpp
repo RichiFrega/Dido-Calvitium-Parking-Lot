@@ -74,7 +74,7 @@ void CommTask::readLines()
     }
 }
 
-/* Applies one line received from the CU (§3.3). */
+/* Applies one line received from the CU. */
 void CommTask::handleLine()
 {
     lastContact = millis();
@@ -93,7 +93,7 @@ void CommTask::handleLine()
         context->setFreeSpots((int)n);
         if (context->isOffline())
         {
-            context->setOffline(false);   // the CU has the counters: back to normal (§3.6)
+            context->setOffline(false);   // the CU has the counters: back to normal
             Serial.println(F("# CU back: degraded mode off"));
         }
     }
@@ -128,7 +128,7 @@ void CommTask::handleLine()
     }
 }
 
-/* Sends the queued events, oldest first. In degraded mode they are only counted (§3.6). */
+/* Sends the queued events, oldest first. In degraded mode they are only counted. */
 void CommTask::sendEvents()
 {
     while (context->hasEvent())

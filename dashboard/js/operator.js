@@ -47,7 +47,7 @@ function setBadge(el, key) {
     el.className = "badge " + cls;
 }
 
-const fmt = (val, unit) => (val == null ? "–" : `${val.toFixed(1)} ${unit}`);
+const fmt = (val, unit) => (val == null ? "-" : `${val.toFixed(1)} ${unit}`);
 const hhmm = (ms) => new Date(ms).toLocaleTimeString("it-IT");
 
 async function api(method, path, body) {
@@ -214,7 +214,7 @@ async function refreshHistory() {
         drawChart("chC", h.air.filter((x) => x.co != null).map((x) => [x.ts, x.co]), "var(--c)");
 
         const st = h.stats;
-        const fmtStats = (o) => (o.min == null ? "–" : `min ${o.min} · max ${o.max} · media ${o.avg}`);
+        const fmtStats = (o) => (o.min == null ? "-" : `min ${o.min} · max ${o.max} · media ${o.avg}`);
         document.getElementById("stats").textContent =
         `Da mezzanotte (${new Date(st.since).toLocaleDateString("it-IT")}) — ` +
         `Temperatura: ${fmtStats(st.temp)} °C. CO: ${fmtStats(st.co)} ppm.`;
